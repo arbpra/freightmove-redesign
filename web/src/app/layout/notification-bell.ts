@@ -48,6 +48,7 @@ import { Icon } from '../shared/icon';
         @if (loading()) {
           <p class="state">Loading…</p>
         } @else if (items().length === 0) {
+          <span class="empty-icon" aria-hidden="true"><fm-icon name="bell" size="20" /></span>
           <p class="state">Nothing yet. Quotes and decisions will show up here.</p>
         } @else {
           <ul>

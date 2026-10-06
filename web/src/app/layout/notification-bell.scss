@@ -44,10 +44,30 @@
   text-align: center;
 }
 
+/* Sized in viewport units rather than `inset: 0`. The dashboard topbar has a
+ * backdrop-filter, which makes it the containing block for fixed children, so
+ * `inset: 0` only covered the 4rem bar and a tap on the page below did not
+ * close the panel. The bar is pinned at the viewport's top-left, so its origin
+ * and the viewport's coincide. */
 .scrim {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   z-index: 40;
+  width: 100vw;
+  height: 100dvh;
+  background: rgb(10 28 56 / 0%);
+
+  @media (max-width: 39.99rem) {
+    background: rgb(10 28 56 / 28%);
+    animation: fade-in 200ms var(--fm-ease-expo);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
 }
 
 .panel {
@@ -64,6 +84,19 @@
     0 0 0 1px var(--fm-line),
     var(--fm-shadow-xl);
   animation: drop-in 160ms var(--fm-ease-expo);
+
+  /* On phones the bell sits mid-bar, so a panel hung off its right edge ran
+   * off the left of the screen. Here it spans the viewport under the bar
+   * instead — the bar is the containing block (see `.scrim`), and it is full
+   * width, so left/right resolve against the screen edges. */
+  @media (max-width: 39.99rem) {
+    position: fixed;
+    top: 4.5rem;
+    right: 0.75rem;
+    left: 0.75rem;
+    width: auto;
+    max-height: calc(100dvh - 6rem);
+  }
 
   header {
     position: sticky;
@@ -167,6 +200,18 @@
     color: var(--fm-red);
     text-decoration: underline;
   }
+}
+
+.empty-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin: 1.75rem auto -0.75rem;
+  border-radius: 50%;
+  background: rgb(225 29 38 / 8%);
+  color: var(--fm-red);
 }
 
 .state {
