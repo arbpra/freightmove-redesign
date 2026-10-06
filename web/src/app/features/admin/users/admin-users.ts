@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { describeError } from '../../../core/http/describe-error';
 import { Icon } from '../../../shared/icon';
@@ -44,16 +45,24 @@ export class AdminUsers {
   protected readonly confirming = signal<AdminUser | null>(null);
 
   private readonly admin = inject(AdminService);
+  private searchTimer?: ReturnType<typeof setTimeout>;
+  private request?: Subscription;
 
   constructor() {
     this.load();
+    inject(DestroyRef).onDestroy(() => {
+      clearTimeout(this.searchTimer);
+      this.request?.unsubscribe();
+    });
   }
 
   protected load(page = 1): void {
     this.loading.set(true);
     this.error.set(null);
 
-    this.admin
+    // A slower earlier search must not land on top of a newer one.
+    this.request?.unsubscribe();
+    this.request = this.admin
       .users({
         role: this.role(),
         status: this.status(),
@@ -74,7 +83,21 @@ export class AdminUsers {
   }
 
   protected filter(): void {
+    clearTimeout(this.searchTimer);
     this.load();
+  }
+
+  /**
+   * Searches as you type, after a short pause.
+   *
+   * It used to wait for Enter, so a name typed on the Everyone tab filtered
+   * nothing until a role tab was clicked — which looked like search only
+   * worked for shippers and carriers.
+   */
+  protected searchChanged(term: string): void {
+    this.search.set(term);
+    clearTimeout(this.searchTimer);
+    this.searchTimer = setTimeout(() => this.load(), 300);
   }
 
   protected toggleLegacy(): void {

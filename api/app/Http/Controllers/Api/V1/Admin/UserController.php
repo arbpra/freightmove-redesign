@@ -71,7 +71,11 @@ class UserController extends Controller
                         );
                 });
             })
-            ->latest()
+            // A–Z by name, so an admin can find a customer by scanning as well
+            // as by searching. The id breaks ties, keeping pages stable when two
+            // accounts share a name.
+            ->orderBy('name')
+            ->orderBy('id')
             ->paginate($validated['per_page'] ?? 25)
             ->withQueryString();
 

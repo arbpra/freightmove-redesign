@@ -41,7 +41,7 @@
       type="search"
       placeholder="Name, email or company"
       [ngModel]="search()"
-      (ngModelChange)="search.set($event)"
+      (ngModelChange)="searchChanged($event)"
       name="search"
     />
   </form>
@@ -76,11 +76,16 @@
         <li [attr.data-status]="user.status">
           <div class="who">
             <span class="name">
-              <a [routerLink]="[user.id]">{{ user.company_name || user.name }}</a>
+              <!-- The person's name leads, because that is what the list is
+                   sorted by and what an admin usually searches for. -->
+              <a [routerLink]="[user.id]">{{ user.name }}</a>
               @if (user.is_legacy) {
                 <span class="tag" title="Carried over from the old site">migrated</span>
               }
             </span>
+            @if (user.company_name) {
+              <span class="detail">{{ user.company_name }}</span>
+            }
             <span class="detail">{{ user.email }}</span>
             <span class="detail">Joined {{ joined(user.created_at) }}</span>
           </div>

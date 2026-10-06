@@ -63,6 +63,23 @@ class AdminConsoleTest extends TestCase
         $this->assertSame('Whitfield Haulage', $byCompany[0]['company_name']);
     }
 
+    public function test_the_user_list_is_alphabetical(): void
+    {
+        $admin = $this->admin();
+
+        // Created out of order, so newest-first would not pass by accident.
+        foreach (['Mia Carter', 'Aaron Blake', 'Zoe Hunt'] as $name) {
+            User::factory()->create(['role' => UserRole::Carrier, 'name' => $name]);
+        }
+
+        $names = $this->actingAs($admin)
+            ->getJson('/api/v1/admin/users?role=carrier')
+            ->assertOk()
+            ->json('data.items.*.name');
+
+        $this->assertSame(['Aaron Blake', 'Mia Carter', 'Zoe Hunt'], $names);
+    }
+
     public function test_migrated_accounts_can_be_singled_out(): void
     {
         $admin = $this->admin();
