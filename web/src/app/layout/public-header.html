@@ -91,8 +91,17 @@
       <a class="fm-btn fm-btn--sm fm-btn--ghost browse" routerLink="/load-board">Browse Freight</a>
 
       @if (auth.isAuthenticated()) {
-        <a class="fm-btn fm-btn--sm fm-btn--ghost" [routerLink]="auth.homeRoute()">Dashboard</a>
-        <button type="button" class="fm-btn fm-btn--sm" (click)="signOut()">Sign out</button>
+        <!-- Collapses to an account icon on phones; Sign out stands down to the
+             drawer there, which already carries it. -->
+        <a
+          class="fm-btn fm-btn--sm fm-btn--ghost dashboard"
+          [routerLink]="auth.homeRoute()"
+          aria-label="Dashboard"
+        >
+          <fm-icon name="user" size="16" [strokeWidth]="2.2" />
+          <span class="dashboard-label">Dashboard</span>
+        </a>
+        <button type="button" class="fm-btn fm-btn--sm signout" (click)="signOut()">Sign out</button>
       } @else {
         <a
           class="fm-btn fm-btn--sm fm-btn--ghost login"
@@ -114,7 +123,13 @@
         [attr.aria-label]="drawerOpen() ? 'Close menu' : 'Open menu'"
         (click)="toggleDrawer()"
       >
-        <fm-icon [name]="drawerOpen() ? 'close' : 'menu'" size="22" [strokeWidth]="2" />
+        <!-- Three bars that fold into a cross, rather than swapping two icons:
+             the morph tells the eye the same control now closes the menu. -->
+        <span class="burger-lines" [class.open]="drawerOpen()" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
       </button>
     </div>
   </div>
