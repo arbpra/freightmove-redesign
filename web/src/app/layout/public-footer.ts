@@ -38,7 +38,7 @@ export class PublicFooter {
     {
       heading: 'For Shippers',
       links: [
-        { label: 'Post a Load', path: '/login' },
+        { label: 'Post a Load', path: '/post-a-load' },
         { label: 'How It Works', fragment: 'how-it-works' },
         { label: 'Services', fragment: 'freight-we-handle' },
         { label: 'Popular Routes', fragment: 'popular-routes' },

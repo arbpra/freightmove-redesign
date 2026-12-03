@@ -1,0 +1,462 @@
+<div class="card">
+  <header class="card-head">
+    <h2>Start Your Free Freight Listing</h2>
+    <p>Tell us what you need to transport. It only takes a few steps to get started.</p>
+  </header>
+
+  <!-- Progress. Earlier steps are buttons, so a shipper can go back and fix
+       something without hunting for a Back link. -->
+  <ol class="progress" aria-label="Progress">
+    @for (item of [{ n: 1, label: 'Freight' }, { n: 2, label: 'Details' }, { n: 3, label: 'Publish' }]; track item.n) {
+      <li
+        [class.done]="item.n < step()"
+        [class.current]="item.n === step()"
+        [attr.aria-current]="item.n === step() ? 'step' : null"
+      >
+        <button type="button" [disabled]="item.n >= step()" (click)="jump($any(item.n))">
+          <span class="dot">
+            @if (item.n < step()) {
+              <fm-icon name="check" size="12" [strokeWidth]="3" />
+            } @else {
+              {{ item.n }}
+            }
+          </span>
+          <span class="label">{{ item.label }}</span>
+        </button>
+      </li>
+    }
+  </ol>
+
+  @if (restored()) {
+    <div class="restored" role="status">
+      <fm-icon name="clock" size="16" />
+      <p>Welcome back — we kept the listing you started.</p>
+      <button type="button" class="text-btn" (click)="startOver()">Start over</button>
+      <button type="button" class="icon-btn" aria-label="Dismiss" (click)="dismissRestored()">
+        <fm-icon name="close" size="14" />
+      </button>
+    </div>
+  }
+
+  <p class="step-count">Step {{ step() }} of 3</p>
+
+  <!-- ------------------------------------------------------------- Step 1 -->
+  @if (step() === 1) {
+    <form class="step-body" [formGroup]="freight" (ngSubmit)="next()" novalidate>
+      <h3 class="step-title sr-only" tabindex="-1">What are you transporting?</h3>
+
+      <div class="fm-field fm-field--with-icon">
+        <div class="fm-field__control" [class.is-invalid]="bad('freight', 'category_id')">
+          <fm-icon name="truck" size="16" />
+          <select id="lp-category" class="fm-field__input fm-field__select" formControlName="category_id">
+            <option [ngValue]="null" disabled>Select freight type</option>
+            @for (category of taxonomy()?.categories ?? []; track category.id) {
+              <option [ngValue]="category.id">{{ category.name }}</option>
+            }
+          </select>
+          <label class="fm-field__label" for="lp-category">What do you need to transport? <i>*</i></label>
+          <fm-icon class="trailing" name="chevron-down" size="16" />
+        </div>
+        @if (bad('freight', 'category_id')) {
+          <p class="field-error">Choose the type of freight.</p>
+        }
+      </div>
+
+      <fm-place-field
+        inputId="lp-pickup"
+        label="Pickup location *"
+        formControlName="pickup_location"
+        [invalid]="bad('freight', 'pickup_location')"
+        errorText="Enter a suburb, state or postcode."
+      />
+
+      <fm-place-field
+        inputId="lp-delivery"
+        label="Delivery location *"
+        formControlName="delivery_location"
+        [invalid]="bad('freight', 'delivery_location')"
+        errorText="Enter a suburb, state or postcode."
+      />
+
+      <div class="fm-field fm-field--with-icon">
+        <div class="fm-field__control">
+          <fm-icon name="clock" size="16" />
+          <input
+            id="lp-date"
+            class="fm-field__input fm-field__select"
+            type="date"
+            [min]="today"
+            formControlName="pickup_date"
+          />
+          <label class="fm-field__label" for="lp-date">Preferred pickup date</label>
+        </div>
+      </div>
+
+      <button class="fm-btn fm-btn--lg submit" type="submit" fmRipple>
+        Start posting your freight
+        <fm-icon name="arrow-right" size="16" [strokeWidth]="2.2" />
+      </button>
+    </form>
+  }
+
+  <!-- ------------------------------------------------------------- Step 2 -->
+  @if (step() === 2) {
+    <form class="step-body" [formGroup]="details" (ngSubmit)="next()" novalidate>
+      <h3 class="step-title" tabindex="-1">Tell carriers about your freight</h3>
+
+      @if (summary().lane) {
+        <p class="lane">
+          <fm-icon name="route" size="14" />
+          <span>{{ categoryName() }} · {{ summary().lane }} · {{ summary().date }}</span>
+        </p>
+      }
+
+      <div class="fm-field">
+        <div class="fm-field__control" [class.is-invalid]="bad('details', 'title')">
+          <input
+            id="lp-title"
+            class="fm-field__input"
+            type="text"
+            placeholder=" "
+            maxlength="120"
+            formControlName="title"
+          />
+          <label class="fm-field__label" for="lp-title">What is the item? <i>*</i></label>
+        </div>
+        @if (bad('details', 'title')) {
+          <p class="field-error">A short name for the load, e.g. “20t excavator” or “4 pallets of tiles”.</p>
+        } @else {
+          <p class="hint">A short name, e.g. “20t excavator” or “4 pallets of tiles”.</p>
+        }
+      </div>
+
+      <div class="pair">
+        <div class="fm-field">
+          <div class="fm-field__control">
+            <input id="lp-qty" class="fm-field__input" type="text" placeholder=" " formControlName="quantity" />
+            <label class="fm-field__label" for="lp-qty">Quantity</label>
+          </div>
+        </div>
+
+        <div class="fm-field">
+          <div class="fm-field__control" [class.is-invalid]="bad('details', 'weight_kg')">
+            <input
+              id="lp-weight"
+              class="fm-field__input"
+              type="number"
+              inputmode="numeric"
+              min="1"
+              placeholder=" "
+              formControlName="weight_kg"
+            />
+            <label class="fm-field__label" for="lp-weight">Weight (kg)</label>
+            <span class="unit">kg</span>
+          </div>
+        </div>
+      </div>
+
+      <fieldset class="dims">
+        <legend>Dimensions <span>(mm, where known)</span></legend>
+        <div class="trio">
+          @for (dim of [{ key: 'length_mm', label: 'Length' }, { key: 'width_mm', label: 'Width' }, { key: 'height_mm', label: 'Height' }]; track dim.key) {
+            <div class="fm-field">
+              <div class="fm-field__control" [class.is-invalid]="bad('details', dim.key)">
+                <input
+                  [id]="'lp-' + dim.key"
+                  class="fm-field__input"
+                  type="number"
+                  inputmode="numeric"
+                  min="1"
+                  placeholder=" "
+                  [formControlName]="dim.key"
+                />
+                <label class="fm-field__label" [attr.for]="'lp-' + dim.key">{{ dim.label }}</label>
+              </div>
+            </div>
+          }
+        </div>
+      </fieldset>
+
+      <fieldset class="chips">
+        <legend>Special handling</legend>
+        <div class="chip-row">
+          @for (option of handlingOptions; track option) {
+            <button
+              type="button"
+              class="chip"
+              [class.on]="details.controls.handling.value.includes(option)"
+              [attr.aria-pressed]="details.controls.handling.value.includes(option)"
+              (click)="toggleHandling(option)"
+            >
+              @if (details.controls.handling.value.includes(option)) {
+                <fm-icon name="check" size="12" [strokeWidth]="3" />
+              }
+              {{ option }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <div class="fm-field">
+        <div class="fm-field__control">
+          <textarea
+            id="lp-description"
+            class="fm-field__input fm-field__textarea"
+            rows="3"
+            placeholder=" "
+            formControlName="description"
+          ></textarea>
+          <label class="fm-field__label" for="lp-description">Anything else carriers should know?</label>
+        </div>
+        <p class="hint">Access at pickup or delivery, packaging, loading times.</p>
+      </div>
+
+      <div class="photos">
+        <span class="photos-label">Photos <span>(optional)</span></span>
+        <div class="photo-row">
+          @for (photo of photos(); track photo.preview; let i = $index) {
+            <figure>
+              <img [src]="photo.preview" [alt]="photo.file.name" />
+              <button type="button" class="icon-btn" [attr.aria-label]="'Remove ' + photo.file.name" (click)="removePhoto(i)">
+                <fm-icon name="close" size="12" />
+              </button>
+            </figure>
+          }
+          @if (photos().length < maxPhotos) {
+            <label class="add-photo">
+              <input type="file" multiple [accept]="photoAccept" (change)="onPhotosChosen($event)" />
+              <fm-icon name="plus" size="18" />
+              <span>Add</span>
+            </label>
+          }
+        </div>
+        @if (photos().length) {
+          <p class="hint">Photos upload when you publish. They aren’t kept if you leave this page.</p>
+        }
+      </div>
+
+      @if (error()) {
+        <p class="field-error" role="alert">{{ error() }}</p>
+      }
+
+      <div class="nav">
+        <button type="button" class="back" (click)="back()">Back</button>
+        <button class="fm-btn fm-btn--lg submit" type="submit" fmRipple>
+          Continue
+          <fm-icon name="arrow-right" size="16" [strokeWidth]="2.2" />
+        </button>
+      </div>
+    </form>
+  }
+
+  <!-- ------------------------------------------------------------- Step 3 -->
+  @if (step() === 3) {
+    <div class="step-body">
+      <h3 class="step-title" tabindex="-1">
+        @if (signedInShipper()) {
+          Publish your freight job
+        } @else {
+          Create your free account &amp; publish your freight job
+        }
+      </h3>
+
+      <div class="recap">
+        <div>
+          <strong>{{ summary().title }}</strong>
+          <span>{{ categoryName() }}@if (summary().size) { · {{ summary().size }} }</span>
+          <span>{{ summary().lane }} · {{ summary().date }}</span>
+        </div>
+        <button type="button" class="text-btn" (click)="jump(2)">Edit</button>
+      </div>
+
+      @if (signedInShipper()) {
+        <p class="signed-in">
+          <fm-icon name="check-circle" size="16" />
+          Posting as <strong>{{ auth.user()?.name }}</strong> ({{ auth.user()?.email }})
+        </p>
+      } @else if (signedInOther()) {
+        <div class="notice" role="alert">
+          <p>
+            You’re signed in as a <strong>{{ auth.role() }}</strong>. Loads are posted from a shipper
+            account — sign out to create one or use your shipper login.
+          </p>
+          <button type="button" class="text-btn" (click)="signOut()">Sign out</button>
+        </div>
+      } @else {
+        <div class="tabs" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="mode() === 'register'"
+            [class.on]="mode() === 'register'"
+            (click)="setMode('register')"
+          >
+            I’m new here
+          </button>
+          <button
+            type="button"
+            role="tab"
+            [attr.aria-selected]="mode() === 'login'"
+            [class.on]="mode() === 'login'"
+            (click)="setMode('login')"
+          >
+            I have an account
+          </button>
+        </div>
+
+        @if (mode() === 'register') {
+          <form
+            class="fields"
+            [formGroup]="account"
+            (ngSubmit)="submit()"
+            (focusin)="onAccountFocus()"
+            novalidate
+          >
+            <div class="pair">
+              <div class="fm-field">
+                <div class="fm-field__control" [class.is-invalid]="bad('account', 'name')">
+                  <input id="lp-name" class="fm-field__input" type="text" autocomplete="name" placeholder=" " formControlName="name" />
+                  <label class="fm-field__label" for="lp-name">Full name <i>*</i></label>
+                </div>
+                @if (bad('account', 'name')) {
+                  <p class="field-error">Enter your name.</p>
+                }
+              </div>
+
+              <div class="fm-field">
+                <div class="fm-field__control">
+                  <input id="lp-company" class="fm-field__input" type="text" autocomplete="organization" placeholder=" " formControlName="company_name" />
+                  <label class="fm-field__label" for="lp-company">Business name</label>
+                </div>
+              </div>
+            </div>
+
+            <div class="pair">
+              <div class="fm-field">
+                <div class="fm-field__control" [class.is-invalid]="bad('account', 'email')">
+                  <input id="lp-email" class="fm-field__input" type="email" autocomplete="email" placeholder=" " formControlName="email" />
+                  <label class="fm-field__label" for="lp-email">Email address <i>*</i></label>
+                </div>
+                @if (bad('account', 'email')) {
+                  <p class="field-error">Enter a valid email address.</p>
+                }
+              </div>
+
+              <div class="fm-field">
+                <div class="fm-field__control" [class.is-invalid]="bad('account', 'phone')">
+                  <input id="lp-phone" class="fm-field__input" type="tel" autocomplete="tel" placeholder=" " formControlName="phone" />
+                  <label class="fm-field__label" for="lp-phone">Mobile number <i>*</i></label>
+                </div>
+                @if (bad('account', 'phone')) {
+                  <p class="field-error">Enter a mobile number carriers can reach you on.</p>
+                }
+              </div>
+            </div>
+
+            <div class="fm-field">
+              <div class="fm-field__control" [class.is-invalid]="bad('account', 'password')">
+                <input
+                  id="lp-password"
+                  class="fm-field__input"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  autocomplete="new-password"
+                  placeholder=" "
+                  formControlName="password"
+                />
+                <label class="fm-field__label" for="lp-password">Create a password <i>*</i></label>
+                <button
+                  type="button"
+                  class="icon-btn reveal"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                  (click)="togglePassword()"
+                >
+                  <fm-icon [name]="showPassword() ? 'eye-off' : 'eye'" size="16" />
+                </button>
+              </div>
+              @if (bad('account', 'password')) {
+                <p class="field-error">At least 10 characters, with upper- and lower-case letters and a number.</p>
+              } @else {
+                <p class="hint">At least 10 characters, with upper- and lower-case letters and a number.</p>
+              }
+            </div>
+
+            <button type="submit" hidden></button>
+          </form>
+        } @else {
+          <form class="fields" [formGroup]="login" (ngSubmit)="submit()" novalidate>
+            <div class="fm-field">
+              <div class="fm-field__control" [class.is-invalid]="bad('login', 'email')">
+                <input id="lp-login-email" class="fm-field__input" type="email" autocomplete="email" placeholder=" " formControlName="email" />
+                <label class="fm-field__label" for="lp-login-email">Email address</label>
+              </div>
+            </div>
+            <div class="fm-field">
+              <div class="fm-field__control" [class.is-invalid]="bad('login', 'password')">
+                <input
+                  id="lp-login-password"
+                  class="fm-field__input"
+                  [type]="showPassword() ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  placeholder=" "
+                  formControlName="password"
+                />
+                <label class="fm-field__label" for="lp-login-password">Password</label>
+                <button
+                  type="button"
+                  class="icon-btn reveal"
+                  [attr.aria-label]="showPassword() ? 'Hide password' : 'Show password'"
+                  (click)="togglePassword()"
+                >
+                  <fm-icon [name]="showPassword() ? 'eye-off' : 'eye'" size="16" />
+                </button>
+              </div>
+              <p class="hint"><a href="/forgot-password" target="_blank" rel="noopener">Forgot your password?</a> Your listing stays here.</p>
+            </div>
+            <button type="submit" hidden></button>
+          </form>
+        }
+      }
+
+      @if (error()) {
+        <div class="field-error" role="alert">
+          <div>
+            {{ error() }}
+            @for (problem of problems(); track problem) {
+              <br />{{ problem }}
+            }
+          </div>
+        </div>
+      }
+
+      <div class="nav">
+        <button type="button" class="back" (click)="back()" [disabled]="busy()">Back</button>
+        <button
+          class="fm-btn fm-btn--lg submit"
+          type="button"
+          [disabled]="busy() || signedInOther()"
+          (click)="submit()"
+          fmRipple
+        >
+          @if (busy()) {
+            Publishing…
+          } @else if (signedInShipper()) {
+            Publish my freight job
+          } @else if (mode() === 'login') {
+            Log in &amp; publish
+          } @else {
+            Create account &amp; publish
+          }
+          <fm-icon name="arrow-right" size="16" [strokeWidth]="2.2" />
+        </button>
+      </div>
+
+      @if (!signedInShipper() && mode() === 'register') {
+        <p class="fine-print">
+          Free for shippers. By creating an account you agree to FreightMove’s terms and privacy policy.
+        </p>
+      }
+    </div>
+  }
+
+  <p class="assure">Free to list · No obligation to book</p>
+</div>

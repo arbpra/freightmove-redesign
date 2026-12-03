@@ -55,6 +55,7 @@ function freightSlugs() {
 const staticPages = [
   { path: '/', priority: '1.0', changefreq: 'daily' },
   { path: '/load-board', priority: '0.9', changefreq: 'hourly' },
+  { path: '/post-a-load', priority: '0.9', changefreq: 'monthly' },
   { path: '/carriers-subscription', priority: '0.9', changefreq: 'monthly' },
   { path: '/contact-us', priority: '0.6', changefreq: 'yearly' },
   { path: '/register', priority: '0.8', changefreq: 'monthly' },

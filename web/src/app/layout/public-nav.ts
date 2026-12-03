@@ -28,12 +28,11 @@ export const PUBLIC_NAV: NavGroup[] = [
     section: 'how-it-works',
     links: [
       {
-        // Sign in, not sign up. 543 accounts came across from the previous
-        // site, so whoever clicks this most likely already has one — and the
-        // login page offers registration, while the registration form does
-        // not offer a way back.
+        // The landing page, where the form needs no account until the last
+        // step and returning shippers can sign in there. Sending people to
+        // /login first lost the ones who had no account yet.
         label: 'Post a Load',
-        path: '/login',
+        path: '/post-a-load',
         description: 'Tell us what, where and when — it takes two minutes.',
       },
       {
