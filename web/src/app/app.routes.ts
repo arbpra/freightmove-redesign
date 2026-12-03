@@ -39,9 +39,26 @@ const legacyCategoryRedirects: Routes = Object.entries(LEGACY_CATEGORY_REDIRECTS
  */
 export const routes: Routes = [
   {
+    // The shipper landing page the paid ads point at. Outside PublicLayout
+    // because it carries its own slim header; a leaf route, so
+    // /post-a-load/published falls through to the layout below.
+    path: 'post-a-load',
+    loadComponent: () =>
+      import('./features/public/post-a-load/post-a-load').then((m) => m.PostALoad),
+    title: 'Post Your Freight Free | Find Transport Providers | FreightMove',
+  },
+  {
     path: '',
     loadComponent: () => import('./layout/public-layout').then((m) => m.PublicLayout),
     children: [
+      {
+        // Where the landing-page form lands once the load is live.
+        path: 'post-a-load/published',
+        canActivate: [authGuard],
+        loadComponent: () =>
+          import('./features/public/post-a-load/published').then((m) => m.LoadPublished),
+        title: 'Your freight job is live | FreightMove',
+      },
       {
         path: '',
         loadComponent: () => import('./features/public/home/home').then((m) => m.Home),

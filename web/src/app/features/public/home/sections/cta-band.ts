@@ -20,7 +20,7 @@ import { Ripple } from '../../../../shared/ripple.directive';
       </p>
 
       <div class="buttons">
-        <a class="fm-btn fm-btn--lg" routerLink="/login" fmRipple>
+        <a class="fm-btn fm-btn--lg" routerLink="/post-a-load" fragment="start" fmRipple>
           Post a load
           <fm-icon name="arrow-right" size="16" [strokeWidth]="2.2" />
         </a>

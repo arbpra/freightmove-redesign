@@ -37,7 +37,7 @@ import { SectionHead } from '../../../../shared/section-head';
 
       <p class="more" fmReveal>
         Still deciding?
-        <a routerLink="/register">Post a load free</a> and see the numbers before you commit.
+        <a routerLink="/post-a-load" fragment="start">Post a load free</a> and see the numbers before you commit.
       </p>
     </div>
   `,

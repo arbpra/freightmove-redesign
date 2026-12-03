@@ -1,0 +1,204 @@
+<!-- ================================================================ Header -->
+<header class="lp-header" [class.open]="menuOpen()">
+  <div class="fm-container bar">
+    <a routerLink="/" class="brand" aria-label="FreightMove home">
+      <fm-wordmark tone="dark" />
+    </a>
+
+    <nav class="links" id="lp-menu" aria-label="Page">
+      <button type="button" (click)="scrollTo('how-it-works')">How It Works</button>
+      <button type="button" (click)="scrollTo('categories')">Freight Categories</button>
+      <button type="button" (click)="scrollTo('faq')">FAQs</button>
+      <span class="divider" aria-hidden="true"></span>
+      @if (auth.isAuthenticated()) {
+        <a class="login" [routerLink]="auth.homeRoute()">Dashboard</a>
+      } @else {
+        <a class="login" routerLink="/login" [queryParams]="{ redirect: '/post-a-load' }">Login</a>
+      }
+      <button type="button" class="fm-btn post" (click)="startListing()" fmRipple>Post a load</button>
+    </nav>
+
+    <button
+      type="button"
+      class="menu-btn"
+      [attr.aria-expanded]="menuOpen()"
+      aria-controls="lp-menu"
+      [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
+      (click)="toggleMenu()"
+    >
+      <fm-icon [name]="menuOpen() ? 'close' : 'menu'" size="24" />
+    </button>
+  </div>
+</header>
+
+<main id="main-content">
+  <!-- ================================================================ Hero -->
+  <section class="hero">
+    <div class="fm-container hero-grid">
+      <div class="hero-copy">
+        <span class="fm-eyebrow fm-eyebrow--on-dark">For Shippers</span>
+
+        <h1>
+          Need to Move Freight? Find the Right
+          <span class="swoosh">Transport Provider.</span>
+        </h1>
+
+        <p class="lede">
+          Post your freight requirements for <strong>FREE</strong> and connect with transport
+          providers across Australia.
+        </p>
+
+        <ul class="ticks">
+          @for (point of heroPoints; track point) {
+            <li>
+              <span class="tick"><fm-icon name="check" size="13" [strokeWidth]="3.2" /></span>
+              {{ point }}
+            </li>
+          }
+        </ul>
+
+        <p class="quote">Connecting Australian shippers with transport operators.</p>
+      </div>
+
+      <fm-freight-wizard id="start" />
+    </div>
+  </section>
+
+  <!-- ========================================================= How it works -->
+  <section class="fm-section how" id="how-it-works">
+    <div class="fm-container">
+      <fm-section-head
+        eyebrow="How It Works"
+        title="From Posting Your Freight to Delivery – *It’s That Simple.*"
+        subtitle="FreightMove makes it easier to connect with transport providers. Follow five simple steps to get your freight moving."
+        fmReveal
+      />
+
+      <ol class="steps">
+        @for (step of steps; track step.title; let i = $index) {
+          <li [fmReveal]="i">
+            <span class="step-num">{{ (i + 1).toString().padStart(2, '0') }}</span>
+            <img [src]="step.image" alt="" width="400" height="300" loading="lazy" decoding="async" />
+            <div class="step-text">
+              <span class="step-icon"><fm-icon [name]="step.icon" size="26" [strokeWidth]="1.6" /></span>
+              <h3>{{ step.title }}</h3>
+              <p>{{ step.body }}</p>
+            </div>
+          </li>
+        }
+      </ol>
+
+      <div class="cta-band cta-band--slash" fmReveal>
+        <div class="cta-copy">
+          <h2>Ready to Get Your Freight Moving?</h2>
+          <p>Start by listing your freight requirements on FreightMove and connect with transport providers across Australia.</p>
+          <button type="button" class="fm-btn fm-btn--lg cta-btn" (click)="startListing()" fmRipple>
+            Post your freight for free
+            <fm-icon name="arrow-right" size="16" [strokeWidth]="2.2" />
+          </button>
+        </div>
+        <div class="cta-art" style="--img: url('/cta-truck-sunset.webp')" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================== Categories -->
+  <section class="fm-section categories" id="categories">
+    <div class="fm-container">
+      <fm-section-head
+        eyebrow="Freight Categories"
+        title="What Do You *Need to Transport?*"
+        subtitle="From machinery and shipping containers to agricultural goods and general freight, FreightMove helps you connect with transport providers for a wide range of freight requirements."
+        fmReveal
+      />
+
+      <ul class="cat-grid">
+        @for (category of categories; track category.title; let i = $index) {
+          <li [fmReveal]="i">
+            <article class="cat">
+              <img [src]="category.image" alt="" width="800" height="500" loading="lazy" decoding="async" />
+              <div class="cat-body">
+                <span class="cat-icon"><fm-icon [name]="category.icon" size="30" [strokeWidth]="1.5" /></span>
+                <div class="cat-text">
+                  <h3>{{ category.title }}</h3>
+                  <p>{{ category.body }}</p>
+                </div>
+                <span class="cat-go" aria-hidden="true"><fm-icon name="arrow-right" size="16" [strokeWidth]="2.4" /></span>
+              </div>
+              <!-- Stretched over the whole card, so the card is one target
+                   while the heading keeps its meaning to a screen reader. -->
+              <button
+                type="button"
+                class="stretch"
+                [attr.aria-label]="'Post a ' + category.title + ' load'"
+                (click)="chooseCategory(category)"
+              ></button>
+            </article>
+          </li>
+        }
+      </ul>
+
+      <div class="cta-band cta-band--slash" fmReveal>
+        <div class="cta-copy">
+          <h2>Whatever You Need to Move, <em>Start Here.</em></h2>
+          <p>List your freight requirements on FreightMove and connect with transport providers across Australia.</p>
+          <button type="button" class="fm-btn fm-btn--lg cta-btn" (click)="startListing()" fmRipple>
+            Post your freight for free
+            <fm-icon name="arrow-right" size="16" [strokeWidth]="2.2" />
+          </button>
+        </div>
+        <div class="cta-art" style="--img: url('/truck-trailer-transport.webp')" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================================================== Why choose us -->
+  <section class="fm-section why" id="why-freightmove">
+    <div class="fm-container">
+      <fm-section-head
+        eyebrow="Why FreightMove?"
+        title="Why Choose *FreightMove* for Your Freight Requirements?"
+        subtitle="Finding suitable transport for your freight doesn’t have to be complicated. FreightMove brings shippers and transport providers together through one convenient online marketplace."
+        fmReveal
+      />
+
+      <ul class="features">
+        @for (feature of features; track feature.title; let i = $index) {
+          <li [fmReveal]="i">
+            <article class="feature">
+              <span class="feature-icon"><fm-icon [name]="feature.icon" size="30" [strokeWidth]="1.6" /></span>
+              <div class="feature-text">
+                <h3>
+                  {{ feature.title }}
+                  @if (feature.accent) {
+                    <em>{{ feature.accent }}</em>
+                  }
+                </h3>
+                <p>{{ feature.body }}</p>
+              </div>
+            </article>
+          </li>
+        }
+      </ul>
+
+      <div class="cta-band" fmReveal>
+        <div class="cta-copy">
+          <h2>A Smarter Way to Connect with Freight Transport Providers.</h2>
+          <p>
+            Whether you’re moving a single item or managing regular business freight, start by listing
+            your requirements on FreightMove.
+          </p>
+          <button type="button" class="fm-btn fm-btn--lg cta-btn" (click)="startListing()" fmRipple>
+            Post your freight for free
+            <fm-icon name="arrow-right" size="16" [strokeWidth]="2.2" />
+          </button>
+        </div>
+        <div class="cta-art" style="--img: url('/cta-truck-sunset.webp')" aria-hidden="true"></div>
+      </div>
+    </div>
+  </section>
+
+  <fm-faq id="faq" />
+</main>
+
+<fm-public-footer />
