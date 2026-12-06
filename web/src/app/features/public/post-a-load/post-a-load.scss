@@ -368,8 +368,15 @@ main {
 
 @media (max-width: 48rem) {
   .cta-band {
-    grid-template-columns: 1fr;
+    /* minmax(0, …), not 1fr: a bare 1fr column will not shrink below its
+     * widest content, so the unwrapped button pushed it past the card and
+     * the card's overflow:hidden cut the copy off on the right. */
+    grid-template-columns: minmax(0, 1fr);
     text-align: center;
+  }
+
+  .cta-copy {
+    padding-inline: clamp(1.25rem, 0.75rem + 2vw, 2rem);
   }
 
   .cta-copy p {
@@ -383,6 +390,17 @@ main {
 
   .cta-btn {
     width: 100%;
+    padding-inline: 1rem;
+    white-space: normal;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Narrow Android phones: keep the button label on one line. */
+@media (max-width: 24rem) {
+  .cta-btn {
+    padding-inline: 0.75rem;
+    font-size: var(--fm-text-sm);
   }
 }
 

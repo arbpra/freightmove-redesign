@@ -143,6 +143,38 @@
   }
 }
 
+/* On a phone the text gets its own column and "Start over" drops beneath
+ * it, rather than all three squeezing onto one cramped line. */
+@media (max-width: 30rem) {
+  .restored {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 0.6rem;
+    row-gap: 0.15rem;
+
+    p {
+      grid-column: 2;
+    }
+
+    .text-btn {
+      grid-column: 2;
+      grid-row: 2;
+      justify-self: start;
+    }
+
+    .icon-btn {
+      grid-column: 3;
+      grid-row: 1;
+    }
+  }
+}
+
+/* The global button rule sets display, which beats the hidden attribute:
+ * without this the forms' invisible submit buttons show as a navy bar. */
+button[hidden] {
+  display: none;
+}
+
 /* -- Fields -------------------------------------------------------------- */
 
 .step-body {
@@ -197,6 +229,53 @@
 .fm-field__label i {
   color: var(--fm-red);
   font-style: normal;
+}
+
+/* The label floats over the field, so it cannot wrap: a second line lands
+ * on top of the value. Keep it to one line, and on the narrowest phones
+ * tighten it so the longest one ("What do you need to transport?") fits. */
+.fm-field__label {
+  max-width: calc(100% - 1.9rem);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+/* The longest label has a short form for the narrowest phones. The select
+ * carries the full question as its aria-label, so nothing is lost to a
+ * screen reader when the long form is hidden. */
+.label-short {
+  display: none;
+}
+
+@media (max-width: 23rem) {
+  .label-long {
+    display: none;
+  }
+
+  .label-short {
+    display: inline;
+  }
+}
+
+@media (max-width: 24rem) {
+  .fm-field__label {
+    letter-spacing: 0.02em;
+  }
+
+  /* Three boxes in a row leave about 70px each on the narrowest phones:
+   * tighter insets so "Length" and "Height" still read in full. */
+  .trio {
+    .fm-field__control {
+      padding-inline: 0.6rem;
+    }
+
+    .fm-field__label {
+      left: 0.6rem;
+      max-width: calc(100% - 1.2rem);
+      letter-spacing: 0;
+    }
+  }
 }
 
 .fm-field__control.is-invalid {
@@ -451,6 +530,24 @@ legend,
   font-weight: 700;
   letter-spacing: 0.02em;
   text-transform: uppercase;
+  white-space: normal;
+}
+
+/* Phones: the large button's side padding is what wraps its label. */
+@media (max-width: 30rem) {
+  .submit {
+    padding-inline: 0.75rem;
+    letter-spacing: 0.005em;
+  }
+}
+
+/* Narrow phones: keep the label on one line inside the button. */
+@media (max-width: 24rem) {
+  .submit {
+    padding-inline: 0.75rem;
+    font-size: var(--fm-text-sm);
+    letter-spacing: 0.01em;
+  }
 }
 
 .nav {

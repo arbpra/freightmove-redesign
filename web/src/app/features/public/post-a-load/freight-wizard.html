@@ -48,13 +48,21 @@
       <div class="fm-field fm-field--with-icon">
         <div class="fm-field__control" [class.is-invalid]="bad('freight', 'category_id')">
           <fm-icon name="truck" size="16" />
-          <select id="lp-category" class="fm-field__input fm-field__select" formControlName="category_id">
+          <select
+            id="lp-category"
+            class="fm-field__input fm-field__select"
+            formControlName="category_id"
+            aria-label="What do you need to transport?"
+          >
             <option [ngValue]="null" disabled>Select freight type</option>
             @for (category of taxonomy()?.categories ?? []; track category.id) {
               <option [ngValue]="category.id">{{ category.name }}</option>
             }
           </select>
-          <label class="fm-field__label" for="lp-category">What do you need to transport? <i>*</i></label>
+          <label class="fm-field__label" for="lp-category"
+            ><span class="label-long">What do you need to transport?</span
+            ><span class="label-short">Freight type</span> <i>*</i></label
+          >
           <fm-icon class="trailing" name="chevron-down" size="16" />
         </div>
         @if (bad('freight', 'category_id')) {
