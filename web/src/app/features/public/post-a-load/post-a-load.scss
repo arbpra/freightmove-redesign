@@ -15,15 +15,6 @@ main {
   scroll-margin-top: calc(var(--fm-header-h) + 0.75rem);
 }
 
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
-
 /* =========================================================================
  * Header
  * ====================================================================== */
@@ -729,7 +720,6 @@ main {
   margin: clamp(2.5rem, 2rem + 1.5vw, 3.5rem) 0 0;
   padding: 0;
   list-style: none;
-  counter-reset: none;
 
   li {
     position: relative;
