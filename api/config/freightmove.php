@@ -337,6 +337,11 @@ return [
             /*
              * Where the operator's copy goes. One message per load, not per
              * carrier. Falls back to the enquiry address.
+             *
+             * To switch the notice off, keep the line and leave it empty:
+             * `FM_LOAD_ALERT_ADMIN=`. An empty value matches no address, so
+             * nothing is sent. Deleting the line does NOT switch it off — the
+             * fallback then sends it to the enquiry address instead.
              */
             'admin_recipient' => env('FM_LOAD_ALERT_ADMIN', env('FM_CONTACT_RECIPIENT', env('MAIL_FROM_ADDRESS'))),
 
