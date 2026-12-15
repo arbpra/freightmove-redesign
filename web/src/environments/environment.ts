@@ -16,4 +16,11 @@ export const environment = {
   apiUrl: '/api/v1',
   /** Public origin, used to build canonical and Open Graph URLs. */
   siteUrl: 'https://www.freightmove.au',
+  /**
+   * Load photo URLs arrive built from the API's APP_URL (the api subdomain),
+   * which HostPapa's bot check blocks for <img> requests. They are rewritten
+   * to public_html/media.php on the site's own origin as responses arrive.
+   * See core/interceptors/media-url.interceptor.ts.
+   */
+  mediaUrlRewrite: { from: 'https://api.freightmove.au/storage/', to: '/media.php?p=' },
 };

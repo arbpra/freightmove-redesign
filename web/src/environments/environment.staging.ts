@@ -15,4 +15,6 @@ export const environment = {
   production: true,
   apiUrl: 'https://api.freightmove.au/api/v1',
   siteUrl: 'https://new.freightmove.au',
+  /** No media gateway on staging; photos load from the API as built. */
+  mediaUrlRewrite: null,
 };

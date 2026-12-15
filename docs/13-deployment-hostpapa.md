@@ -32,10 +32,16 @@ failure leaves nothing in the API log, so it is worth getting right first time.
 > folder. Same origin means no preflight, and the visitor's bot-check cookie
 > goes with every call. Both files ship in `public_html.zip`.
 >
-> What still uses the subdomain, and is still exposed to the bot check:
-> load photo URLs (built from `APP_URL`) and the PayPal webhook, which is
-> server-to-server and can never pass a JavaScript challenge. The webhook
-> needs HostPapa to exempt `api.freightmove.au` from Imunify360.
+> Load photos had the same problem: their URLs are built from `APP_URL`, so
+> every `<img>` hit the challenge on the api subdomain. The app rewrites them
+> as responses arrive (`core/interceptors/media-url.interceptor.ts`) to
+> `public_html/media.php?p=loads/...`, which streams the file from the API
+> folder. It is a `.php` URL on purpose: the front server answers image
+> extensions itself and never consults `.htaccess` for them.
+>
+> What still uses the subdomain, and is still exposed to the bot check: the
+> PayPal webhook, which is server-to-server and can never pass a JavaScript
+> challenge. It needs HostPapa to exempt `api.freightmove.au` from Imunify360.
 
 ---
 

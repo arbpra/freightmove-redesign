@@ -11,6 +11,7 @@ import {
 } from '@angular/router';
 
 import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { mediaUrlInterceptor } from './core/interceptors/media-url.interceptor';
 import { routes } from './app.routes';
 
 export const appConfig: ApplicationConfig = {
@@ -23,6 +24,6 @@ export const appConfig: ApplicationConfig = {
       // The marketing nav links to home-page sections by fragment.
       withInMemoryScrolling({ anchorScrolling: 'enabled', scrollPositionRestoration: 'enabled' }),
     ),
-    provideHttpClient(withInterceptors([authInterceptor])),
+    provideHttpClient(withInterceptors([authInterceptor, mediaUrlInterceptor])),
   ],
 };
