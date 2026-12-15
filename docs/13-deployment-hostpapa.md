@@ -21,6 +21,22 @@ the app**, so every request is cross-origin. `FRONTEND_URL` must list the app's
 origin exactly or the browser blocks responses before the app sees them. A CORS
 failure leaves nothing in the API log, so it is worth getting right first time.
 
+> **Update, December 2026: the browser no longer calls `api.freightmove.au`.**
+> HostPapa's Imunify360 puts a JavaScript bot check ("One moment, please...")
+> in front of the account, and it answered the browser's CORS preflight with
+> its challenge page — so every login failed with "Could not reach the API".
+> HostPapa found nothing blocked in their logs, because a challenge is not
+> logged as a block. The app now calls `/api/v1` on its own origin:
+> `public_html/.htaccess` hands `/api/*` to `public_html/api-gateway.php`,
+> which boots the same Laravel app from the sibling `api.freightmove.au`
+> folder. Same origin means no preflight, and the visitor's bot-check cookie
+> goes with every call. Both files ship in `public_html.zip`.
+>
+> What still uses the subdomain, and is still exposed to the bot check:
+> load photo URLs (built from `APP_URL`) and the PayPal webhook, which is
+> server-to-server and can never pass a JavaScript challenge. The webhook
+> needs HostPapa to exempt `api.freightmove.au` from Imunify360.
+
 ---
 
 ## 0. The decision that changes everything

@@ -28,6 +28,22 @@
   # page — that would be a soft 404 and is worse for both visitors and ranking.
   # Decide whether it becomes a real page or is retired; see docs/08.
 
+  # --- API, on the site's own origin -------------------------------------
+  #
+  # /api/* is handed to api-gateway.php, which boots the Laravel app from the
+  # api.freightmove.au folder. Same origin means no CORS preflight, which is
+  # what HostPapa's Imunify360 bot check was answering with its challenge page
+  # and breaking every login. See the comment at the top of api-gateway.php.
+  #
+  # Apache often drops the Authorization header before PHP sees it; without
+  # this line every signed-in request arrives without its token. Copied from
+  # the Laravel app's own public/.htaccess.
+
+  RewriteCond %{HTTP:Authorization} .
+  RewriteRule ^api/ - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+  RewriteRule ^api/ /api-gateway.php [L]
+
   # --- SPA fallback ------------------------------------------------------
   # Anything that is not a real file or directory goes to the app.
   RewriteCond %{REQUEST_FILENAME} -f [OR]
